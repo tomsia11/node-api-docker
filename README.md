@@ -1,97 +1,98 @@
 # Node.js REST API
 
-A simple REST API built with **Node.js** and **Express.js**, containerized using Docker and Docker Compose.
+![CI](https://github.com/tomsia11/node-api-docker/actions/workflows/ci.yml/badge.svg)
 
-## Technologies
+A simple REST API built with **Express**, tested with **Jest + Supertest**, packaged with Docker and delivered through a **GitHub Actions** CI/CD pipeline.
 
-- Node.js 22
-- Express.js
-- Docker
-- Docker Compose
+## Pipeline
 
-## Project Structure
+```mermaid
+flowchart LR
+    A[Push / PR] --> B[Lint<br/>ESLint]
+    B --> C[Test<br/>Jest + Supertest]
+    C --> D[Build<br/>Docker multi-stage]
+    D --> E[Push<br/>GHCR]
+```
 
-```text
+Pull requests run lint, tests and a Docker build (without pushing). Pushes to `main` and version tags (`v*`) also publish the image to GitHub Container Registry.
+
+## Tech stack
+
+Node.js 22, Express, Jest, Supertest, ESLint, Docker, Docker Compose, GitHub Actions
+
+## Project structure
+
+```
 .
-├── app.js
-├── package.json
-├── package-lock.json
+├── src/
+│   ├── app.js          # Express app and routes
+│   └── server.js       # Entry point (app.listen)
+├── tests/              # Jest tests
+├── .github/workflows/  # CI/CD pipeline
 ├── Dockerfile
 ├── docker-compose.yml
-├── .dockerignore
-├── .gitignore
-└── README.md
+└── eslint.config.mjs
 ```
 
-## API Endpoints
+## API endpoints
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/users` | Get all users |
-| GET | `/api/users/:id` | Get user by ID |
-| POST | `/api/users` | Create a new user |
-| PUT | `/api/users/:id` | Update a user |
-| DELETE | `/api/users/:id` | Delete a user |
+| Method | Endpoint         | Description       |
+| ------ | ---------------- | ----------------- |
+| GET    | `/health`        | Health check      |
+| GET    | `/api/users`     | Get all users     |
+| GET    | `/api/users/:id` | Get user by ID    |
+| POST   | `/api/users`     | Create a new user |
+| PUT    | `/api/users/:id` | Update a user     |
+| DELETE | `/api/users/:id` | Delete a user     |
 
-## Run with Docker
+## Getting started
 
-Build and start the application:
-
-```bash
-docker compose up --build -d
-```
-
-Stop the application:
-
-```bash
-docker compose down
-```
-
-Check container status:
-
-```bash
-docker ps
-```
-
-View application logs:
-
-```bash
-docker compose logs -f app
-```
-
-## Run Locally
-
-Install dependencies:
+Run locally:
 
 ```bash
 npm install
+npm start          # http://localhost:3000
 ```
 
-Start the server:
+Lint and test:
 
 ```bash
-npm start
+npm run lint
+npm test
 ```
 
-API available at:
+Run with Docker:
 
-```text
-http://localhost:3000
+```bash
+docker compose up --build -d
+docker compose logs -f app
+docker compose down
 ```
 
-## Docker Features
+Run the published image:
 
-- Multi-stage Docker build
-- Alpine-based Node.js image
-- Non-root container user
-- Docker HEALTHCHECK
-- Automatic container restart (`unless-stopped`)
-- Separate `.dockerignore` and `.gitignore` files
+```bash
+docker run -p 3000:3000 ghcr.io/tomsia11/node-api-docker:latest
+```
+
+## Docker features
+
+- Multi-stage build, production dependencies only
+- Alpine-based image, runs as non-root user
+- `HEALTHCHECK` on `/health`
+- `restart: unless-stopped` in Compose
+
+## Versioning
+
+Releases are tagged with semantic versions:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The pipeline publishes the image as `1.0.0`, `1.0`, `sha-<commit>` and `latest`.
 
 ## Notes
 
-User data is stored in memory and resets when the application restarts.
-
-## License
-
-Educational project.
+User data is stored in memory and resets when the app restarts. Educational project.
