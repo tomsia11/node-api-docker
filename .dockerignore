@@ -1,5 +1,12 @@
+.github
 node_modules
 npm-debug.log
 Dockerfile
 .dockerignore
 docker-compose.yml
+.env
+*.log
+.DS_Store
+.git
+tests
+README.md
