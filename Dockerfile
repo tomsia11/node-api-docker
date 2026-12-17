@@ -5,25 +5,23 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 # install dependencies
-RUN npm ci --only=production && npm cache clean --force
-# copy source code
-COPY . .
-
+RUN npm ci --omit=dev && npm cache clean --force
 # Prod stage
 FROM node:22-alpine AS production
+ENV NODE_ENV=production
 # set working dir
 WORKDIR /app
-# create non-root user
-RUN addgroup -g 1001 -S nodejs && \
-  adduser -S nodejs -u 1001
 # copy built application from buuilder stage
-COPY --from=builder --chown=nodejs:nodejs /app /app
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node package*.json ./
+COPY --chown=node:node src ./src
 # Switch to non-root user
-USER nodejs
+USER node
 # expose port
 EXPOSE 3000
 # add health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-   CMD node -e "require('http').get('http://localhost:3000/api/users', (res) => {process.exit(res.statusCode === 200 ? 0 : 1) })"
+  CMD node -e "require('http').get('http://localhost:3000/health', (res) => process.exit(res.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"
 
-CMD [ "node", "app.js" ]
+
+CMD [ "node", "src/server.js" ]
