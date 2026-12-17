@@ -1,6 +1,6 @@
 # Node.js REST API
 
-![CI](https://github.com/tomsia11/node-api-docker/actions/workflows/ci.yml/badge.svg)
+[![Lint and test](https://github.com/tomsia11/node-api-docker/actions/workflows/CI.yml/badge.svg)](https://github.com/tomsia11/node-api-docker/actions/workflows/CI.yml)
 
 A simple REST API built with **Express**, tested with **Jest + Supertest**, packaged with Docker and delivered through a **GitHub Actions** CI/CD pipeline.
 
