@@ -7,13 +7,18 @@ export default [
     files: ["**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
-      sourceType: "module",
+      sourceType: "commonjs",
       globals: globals.node,
     },
     rules: {
       "no-unused-vars": "warn",
       "no-console": "off",
-      "no-undef": "error",
+    },
+  },
+  {
+    files: ["tests/**/*.js"],
+    languageOptions: {
+      globals: globals.jest,
     },
   },
   {
